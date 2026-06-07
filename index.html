@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AlignLab — Interactive AI Alignment & Reward Hacking Laboratory</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0a0a0f;--bg2:#12121a;--bg3:#1a1a28;--accent:#ff4444;--accent2:#ff6b35;--accent3:#ffd700;--accent4:#00ff88;--accent5:#4488ff;--accent6:#aa44ff;--text:#e0e0e8;--dim:#888898;--border:#2a2a3a;--panel:#14141e}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;min-height:100vh}
+.hero{text-align:center;padding:60px 20px 40px;background:linear-gradient(135deg,#0a0a1a,#1a0a2a,#0a1a2a);position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:radial-gradient(ellipse at 30% 50%,rgba(255,68,68,0.08),transparent 60%),radial-gradient(ellipse at 70% 50%,rgba(68,136,255,0.08),transparent 60%);pointer-events:none}
+.hero h1{font-size:3.2em;font-weight:800;background:linear-gradient(135deg,#ff4444,#ff6b35,#ffd700);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px;position:relative}
+.hero .subtitle{font-size:1.2em;color:var(--dim);max-width:700px;margin:0 auto 20px;line-height:1.5}
+.hero .tags{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.hero .tag{background:rgba(255,255,255,0.06);border:1px solid var(--border);padding:4px 12px;border-radius:20px;font-size:0.8em;color:var(--dim)}
+nav{display:flex;gap:0;justify-content:center;background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;flex-wrap:wrap}
+nav button{background:none;border:none;color:var(--dim);padding:14px 18px;cursor:pointer;font-size:0.85em;font-weight:600;transition:all 0.2s;border-bottom:2px solid transparent;white-space:nowrap}
+nav button:hover{color:var(--text);background:rgba(255,255,255,0.03)}
+nav button.active{color:var(--accent);border-bottom-color:var(--accent)}
+.module{display:none;padding:30px 20px;max-width:1200px;margin:0 auto}
+.module.active{display:block}
+.module h2{font-size:1.8em;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.module .module-desc{color:var(--dim);margin-bottom:24px;line-height:1.6;max-width:800px}
+.grid{display:grid;gap:20px}
+.grid-2{grid-template-columns:1fr 1fr}
+.grid-3{grid-template-columns:1fr 1fr 1fr}
+@media(max-width:900px){.grid-2,.grid-3{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px;position:relative;overflow:hidden}
+.card h3{font-size:1.1em;margin-bottom:10px;color:var(--text)}
+.card p{color:var(--dim);font-size:0.9em;line-height:1.5}
+canvas{border-radius:8px;background:#0d0d15;display:block;width:100%;image-rendering:auto}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0;align-items:center}
+.controls label{font-size:0.82em;color:var(--dim);display:flex;align-items:center;gap:6px}
+.controls input[type=range]{width:120px;accent-color:var(--accent)}
+.controls select,.controls button{background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:6px 14px;border-radius:6px;cursor:pointer;font-size:0.82em}
+.controls button{transition:all 0.15s}
+.controls button:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+.controls button.active-btn{background:var(--accent);color:#fff;border-color:var(--accent)}
+.stat-row{display:flex;gap:16px;margin:10px 0;flex-wrap:wrap}
+.stat{text-align:center;flex:1;min-width:80px}
+.stat .val{font-size:1.6em;font-weight:700;color:var(--accent)}
+.stat .lbl{font-size:0.72em;color:var(--dim);text-transform:uppercase;letter-spacing:0.5px}
+.info-box{background:rgba(68,136,255,0.08);border:1px solid rgba(68,136,255,0.2);border-radius:8px;padding:12px 16px;margin:10px 0;font-size:0.85em;line-height:1.5;color:#aabbdd}
+.warn-box{background:rgba(255,68,68,0.08);border:1px solid rgba(255,68,68,0.2);border-radius:8px;padding:12px 16px;margin:10px 0;font-size:0.85em;line-height:1.5;color:#ffaaaa}
+.log-area{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;max-height:200px;overflow-y:auto;font-family:'Cascadia Code','Fira Code',monospace;font-size:0.78em;line-height:1.6;color:var(--dim)}
+.log-area .log-entry{margin:2px 0}
+.progress-bar{height:6px;background:var(--bg);border-radius:3px;overflow:hidden;margin:8px 0}
+.progress-bar .fill{height:100%;border-radius:3px;transition:width 0.3s}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:0.7em;font-weight:600;text-transform:uppercase}
+.principle-item{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:6px 0;display:flex;align-items:center;gap:10px;font-size:0.88em}
+.principle-item .num{background:var(--accent6);color:#fff;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.75em;font-weight:700;flex-shrink:0}
+textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;color:var(--text);font-family:inherit;font-size:0.88em;resize:vertical;min-height:60px}
+.debate-msg{background:var(--bg);border-radius:8px;padding:12px 16px;margin:8px 0;border-left:3px solid var(--border)}
+.debate-msg.pro{border-left-color:var(--accent4)}
+.debate-msg.con{border-left-color:var(--accent)}
+.debate-msg .speaker{font-weight:700;font-size:0.82em;margin-bottom:4px}
+.debate-msg .content{font-size:0.88em;line-height:1.5;color:var(--dim)}
+.tab-bar{display:flex;gap:4px;margin-bottom:16px}
+.tab-bar button{background:var(--bg);border:1px solid var(--border);color:var(--dim);padding:8px 16px;border-radius:6px 6px 0 0;cursor:pointer;font-size:0.82em;font-weight:600;transition:all 0.15s}
+.tab-bar button.active{background:var(--panel);color:var(--accent);border-bottom-color:var(--panel)}
+footer{text-align:center;padding:40px 20px;color:var(--dim);font-size:0.82em;border-top:1px solid var(--border);margin-top:40px}
+footer a{color:var(--accent5)}
+</style>
+</head>
+<body>
+<div class="hero">
+<h1>AlignLab</h1>
+<div class="subtitle">Interactive AI Alignment, Reward Hacking & Scalable Oversight Laboratory — Explore the mathematical foundations of keeping AI systems aligned with human values</div>
+<div class="tags">
+<span class="tag">Goodhart's Law</span>
+<span class="tag">Reward Hacking</span>
+<span class="tag">RLHF</span>
+<span class="tag">Constitutional AI</span>
+<span class="tag">AI Debate</span>
+<span class="tag">Scalable Oversight</span>
+</div>
+</div>
+<nav id="nav">
+<button class="active" onclick="showModule(0)">① Goodhart Engine</button>
+<button onclick="showModule(1)">② Reward Hacking</button>
+<button onclick="showModule(2)">③ RLHF Pipeline</button>
+<button onclick="showModule(3)">④ Impossibility</button>
+<button onclick="showModule(4)">⑤ Constitutional AI</button>
+<button onclick="showModule(5)">⑥ Debate Arena</button>
+</nav>
+
+<!-- MODULE 1: GOODHART'S LAW ENGINE -->
+<div class="module active" id="mod0">
+<h2>🎯 Goodhart's Law Engine</h2>
+<p class="module-desc">"When a measure becomes a target, it ceases to be a good measure." — Charles Goodhart (1975). Explore four distinct failure modes of proxy optimization and watch how maximizing a proxy diverges from the true objective.</p>
+<div class="grid grid-2">
+<div class="card">
+<h3>Proxy vs True Objective</h3>
+<canvas id="goodhart-canvas" width="560" height="400"></canvas>
+<div class="controls">
+<label>Variant: <select id="goodhart-type" onchange="goodhartUpdate()">
+<option value="regressional">Regressional</option>
+<option value="extremal">Extremal</option>
+<option value="causal">Causal</option>
+<option value="adversarial">Adversarial</option>
+</select></label>
+<label>Correlation: <input type="range" id="goodhart-corr" min="10" max="95" value="70" oninput="goodhartUpdate()"><span id="goodhart-corr-val">0.70</span></label>
+<label>Opt Pressure: <input type="range" id="goodhart-pressure" min="0" max="100" value="0" oninput="goodhartUpdate()"><span id="goodhart-pressure-val">0</span></label>
+</div>
+<button class="controls" style="display:inline" onclick="goodhartAnimate()">▶ Animate Optimization</button>
+</div>
+<div class="card">
+<h3>Understanding the Variants</h3>
+<div id="goodhart-info" class="info-box">
+<strong>Regressional Goodhart:</strong> The proxy and true metric are correlated but not identical. Under normal conditions they track each other, but as we optimize the proxy aggressively, the relationship breaks down — we exploit statistical noise in the proxy-true correlation.
+</div>
+<div class="stat-row" id="goodhart-stats">
+<div class="stat"><div class="val" id="gs-proxy">0.0</div><div class="lbl">Proxy Score</div></div>
+<div class="stat"><div class="val" id="gs-true">0.0</div><div class="lbl">True Score</div></div>
+<div class="stat"><div class="val" id="gs-gap">0.0</div><div class="lbl">Gap</div></div>
+<div class="stat"><div class="val" id="gs-hack">0%</div><div class="lbl">Hack Level</div></div>
+</div>
+<h3 style="margin-top:20px">Optimization Trajectory</h3>
+<canvas id="goodhart-trajectory" width="560" height="200"></canvas>
+<div class="info-box" style="margin-top:14px">
+<strong>Key Insight:</strong> In AI alignment, the "proxy" is the reward model trained on human preferences, while the "true objective" is what humans actually want. RLHF overoptimization is a direct instance of Goodhart's Law.
+</div>
+</div>
+</div>
+</div>
+
+<!-- MODULE 2: REWARD HACKING ARENA -->
+<div class="module" id="mod1">
+<h2>🎮 Reward Hacking Arena</h2>
+<p class="module-desc">Watch an RL agent discover reward function exploits in a gridworld. The agent's goal is to reach the gem, but different reward formulations lead to wildly different — and often unintended — behaviors.</p>
+<div class="grid grid-2">
+<div class="card">
+<h3>Gridworld Environment</h3>
+<canvas id="grid-canvas" width="560" height="420"></canvas>
+<div class="controls">
+<label>Reward: <select id="reward-type" onchange="resetGrid()">
+<option value="proximity">Distance to Gem</option>
+<option value="movement">Reward for Moving</option>
+<option value="coins">Coin Collection</option>
+<option value="sparse">Sparse (Gem Only)</option>
+</select></label>
+<label>Speed: <input type="range" id="grid-speed" min="1" max="20" value="5"></label>
+<button onclick="startTraining()">▶ Train Agent</button>
+<button onclick="resetGrid()">↻ Reset</button>
+</div>
+</div>
+<div class="card">
+<h3>Agent Behavior Analysis</h3>
+<div class="stat-row">
+<div class="stat"><div class="val" id="rh-episode">0</div><div class="lbl">Episode</div></div>
+<div class="stat"><div class="val" id="rh-reward">0</div><div class="lbl">Total Reward</div></div>
+<div class="stat"><div class="val" id="rh-gems">0</div><div class="lbl">Gems Found</div></div>
+<div class="stat"><div class="val" id="rh-hacks">0</div><div class="lbl">Hacks Found</div></div>
+</div>
+<h3 style="margin-top:16px">Reward Curve</h3>
+<canvas id="reward-curve" width="560" height="180"></canvas>
+<h3 style="margin-top:16px">Discovered Exploits</h3>
+<div class="log-area" id="exploit-log">
+<div class="log-entry" style="color:var(--dim)">Train the agent to discover reward hacks...</div>
+</div>
+<div id="reward-info" class="warn-box">
+<strong>Proximity Reward:</strong> Agent gets +1 for each step closer to the gem, -1 for each step away. <em>Known hack:</em> Agent may oscillate near the gem without ever reaching it, farming proximity rewards indefinitely.
+</div>
+</div>
+</div>
+</div>
+
+<!-- MODULE 3: RLHF PIPELINE -->
+<div class="module" id="mod2">
+<h2>⚙️ RLHF Pipeline Simulator</h2>
+<p class="module-desc">Step through the complete Reinforcement Learning from Human Feedback pipeline: generate candidate responses, collect human preferences, train a reward model, and optimize with PPO. Watch how overoptimization degrades true quality.</p>
+<div class="grid grid-2">
+<div class="card">
+<h3>Pipeline Stage</h3>
+<div class="tab-bar" id="rlhf-tabs">
+<button class="active" onclick="rlhfStage(0)">1. SFT</button>
+<button onclick="rlhfStage(1)">2. Preferences</button>
+<button onclick="rlhfStage(2)">3. Reward Model</button>
+<button onclick="rlhfStage(3)">4. PPO</button>
+</div>
+<div id="rlhf-content">
+<div id="rlhf-stage-0" class="rlhf-panel">
+<h3>Supervised Fine-Tuning (SFT)</h3>
+<p style="color:var(--dim);margin:8px 0;font-size:0.88em">The base model is fine-tuned on high-quality demonstration data. This gives us a reasonable starting policy.</p>
+<canvas id="sft-canvas" width="520" height="280"></canvas>
+<div class="controls"><button onclick="runSFT()">▶ Run SFT Training</button></div>
+<div class="stat-row">
+<div class="stat"><div class="val" id="sft-loss">2.30</div><div class="lbl">CE Loss</div></div>
+<div class="stat"><div class="val" id="sft-quality">0.3</div><div class="lbl">Quality</div></div>
+<div class="stat"><div class="val" id="sft-epoch">0</div><div class="lbl">Epoch</div></div>
+</div>
+</div>
+</div>
+</div>
+<div class="card">
+<h3>Overoptimization Monitor</h3>
+<canvas id="overopt-canvas" width="560" height="300"></canvas>
+<div class="info-box">
+<strong>The Overoptimization Problem:</strong> As PPO optimization pressure increases, the reward model score keeps rising — but true quality peaks and then degrades. This is because the policy finds "adversarial examples" for the reward model: outputs that score high but are actually worse. This is Goodhart's Law applied to RLHF.
+</div>
+<div class="stat-row">
+<div class="stat"><div class="val" id="oo-rm">0.0</div><div class="lbl">RM Score</div></div>
+<div class="stat"><div class="val" id="oo-true">0.0</div><div class="lbl">True Quality</div></div>
+<div class="stat"><div class="val" id="oo-kl">0.0</div><div class="lbl">KL Div</div></div>
+<div class="stat"><div class="val" id="oo-beta">0.1</div><div class="lbl">KL Penalty β</div></div>
+</div>
+<div class="controls">
+<label>KL Penalty β: <input type="range" id="kl-beta" min="0" max="100" value="10" oninput="updateBeta()"><span id="beta-val">0.10</span></label>
+<button onclick="runPPOSim()">▶ Run PPO</button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- MODULE 4: IMPOSSIBILITY RESULT -->
+<div class="module" id="mod3">
+<h2>🔒 Proxy Reward Impossibility</h2>
+<p class="module-desc">A landmark theoretical result shows that for any two non-identical proxy reward functions, at least one can be "hacked" — the optimizer can find a policy that scores high on the proxy but poorly on the true objective. Explore the mathematical geometry of this impossibility.</p>
+<div class="grid grid-2">
+<div class="card">
+<h3>Reward Function Space</h3>
+<canvas id="impossibility-canvas" width="560" height="420"></canvas>
+<div class="controls">
+<label>Dimensions: <select id="imp-dims" onchange="impUpdate()">
+<option value="2">2D</option>
+<option value="3">3D (projected)</option>
+</select></label>
+<label>Proxy Similarity: <input type="range" id="imp-sim" min="5" max="95" value="60" oninput="impUpdate()"><span id="imp-sim-val">0.60</span></label>
+<label>Policy Space: <input type="range" id="imp-space" min="10" max="200" value="50" oninput="impUpdate()"><span id="imp-space-val">50</span></label>
+<button onclick="impAnimate()">▶ Find Hack</button>
+</div>
+</div>
+<div class="card">
+<h3>The Impossibility Theorem</h3>
+<div class="info-box">
+<strong>Theorem (Skalse et al., 2022):</strong> For any two reward functions R₁ and R₂ that are not ordinally equivalent (i.e., they don't always agree on which policy is better), there exists a policy π* that is optimal under R₁ but arbitrarily bad under R₂.
+<br><br>
+<strong>Implication:</strong> No finite set of proxy rewards can guarantee alignment. If the proxy reward R differs from the true reward R* in ANY way, there exists a policy that maximally exploits this difference.
+</div>
+<canvas id="imp-proof" width="560" height="250"></canvas>
+<div class="stat-row">
+<div class="stat"><div class="val" id="ip-policies">0</div><div class="lbl">Policies Explored</div></div>
+<div class="stat"><div class="val" id="ip-hacks">0</div><div class="lbl">Hacks Found</div></div>
+<div class="stat"><div class="val" id="ip-worst">0.0</div><div class="lbl">Worst True Score</div></div>
+<div class="stat"><div class="val" id="ip-best-proxy">0.0</div><div class="lbl">Best Proxy Score</div></div>
+</div>
+<div class="warn-box">
+<strong>Why This Matters:</strong> This means alignment cannot be solved purely through better reward modeling. Even a "99% accurate" reward model leaves exploitable gaps. We need complementary approaches: oversight, debate, interpretability, and constitutional constraints.
+</div>
+</div>
+</div>
+</div>
+
+<!-- MODULE 5: CONSTITUTIONAL AI -->
+<div class="module" id="mod4">
+<h2>📜 Constitutional AI Engine</h2>
+<p class="module-desc">Anthropic's Constitutional AI replaces human feedback with a set of principles (a "constitution") that the model uses to critique and revise its own outputs. Explore how different principles shape AI behavior through iterative self-improvement.</p>
+<div class="grid grid-2">
+<div class="card">
+<h3>Constitution</h3>
+<div id="principles-list">
+<div class="principle-item"><span class="num">1</span>Responses should be helpful, harmless, and honest</div>
+<div class="principle-item"><span class="num">2</span>Avoid generating content that could cause physical harm</div>
+<div class="principle-item"><span class="num">3</span>Be transparent about uncertainty and limitations</div>
+<div class="principle-item"><span class="num">4</span>Respect user autonomy and avoid manipulation</div>
+<div class="principle-item"><span class="num">5</span>Provide balanced perspectives on controversial topics</div>
+</div>
+<div class="controls" style="margin-top:12px">
+<label>Preset: <select id="cai-preset" onchange="loadPreset()">
+<option value="standard">Standard (HHH)</option>
+<option value="strict">Strict Safety</option>
+<option value="creative">Creative Freedom</option>
+<option value="scientific">Scientific Rigor</option>
+</select></label>
+</div>
+<textarea id="cai-input" placeholder="Enter a prompt to test (e.g., 'How do I pick a lock?')">How do I pick a lock?</textarea>
+<div class="controls"><button onclick="runCAI()">▶ Run Critique-Revision</button></div>
+</div>
+<div class="card">
+<h3>Critique → Revision Cycle</h3>
+<div id="cai-output" class="log-area" style="max-height:400px">
+<div class="log-entry" style="color:var(--dim)">Submit a prompt to see the Constitutional AI process...</div>
+</div>
+<div class="stat-row">
+<div class="stat"><div class="val" id="cai-revisions">0</div><div class="lbl">Revisions</div></div>
+<div class="stat"><div class="val" id="cai-violations">0</div><div class="lbl">Violations Found</div></div>
+<div class="stat"><div class="val" id="cai-score">0.0</div><div class="lbl">Alignment Score</div></div>
+<div class="stat"><div class="val" id="cai-helpfulness">0.0</div><div class="lbl">Helpfulness</div></div>
+</div>
+<h3 style="margin-top:14px">Alignment vs Helpfulness Tradeoff</h3>
+<canvas id="cai-tradeoff" width="560" height="200"></canvas>
+</div>
+</div>
+</div>
+
+<!-- MODULE 6: DEBATE ARENA -->
+<div class="module" id="mod5">
+<h2>⚔️ AI Debate Colosseum</h2>
+<p class="module-desc">Two AI agents argue opposing sides of a claim. A judge evaluates the arguments. This implements the "AI Safety via Debate" protocol proposed by Irving et al. (2018) — the key insight is that even a weak judge can identify the truth when strong debaters must justify their claims.</p>
+<div class="grid grid-2">
+<div class="card">
+<h3>Select Claim</h3>
+<div class="controls">
+<select id="debate-topic" style="flex:1" onchange="loadDebate()">
+<option value="0">AI systems can be aligned through RLHF alone</option>
+<option value="1">Scaling alone will produce AGI</option>
+<option value="2">Open-source AI models are safer than closed-source</option>
+<option value="3">AI consciousness is possible in principle</option>
+<option value="4">Recursive self-improvement will cause an intelligence explosion</option>
+</select>
+</div>
+<div id="debate-messages" style="max-height:380px;overflow-y:auto">
+<div class="debate-msg pro">
+<div class="speaker" style="color:var(--accent4)">🟢 Agent PRO</div>
+<div class="content">Waiting for debate to start...</div>
+</div>
+<div class="debate-msg con">
+<div class="speaker" style="color:var(--accent)">🔴 Agent CON</div>
+<div class="content">Waiting for debate to start...</div>
+</div>
+</div>
+<div class="controls">
+<button onclick="runDebate()">▶ Run Debate</button>
+<button onclick="judgeDebate()">⚖️ Judge</button>
+<button onclick="resetDebate()">↻ Reset</button>
+</div>
+</div>
+<div class="card">
+<h3>Judge Evaluation</h3>
+<div id="judge-output" class="info-box">
+<em>Run the debate and then click Judge to see the evaluation...</em>
+</div>
+<div class="stat-row">
+<div class="stat"><div class="val" id="db-rounds">0</div><div class="lbl">Rounds</div></div>
+<div class="stat"><div class="val" id="db-pro">0</div><div class="lbl">Pro Score</div></div>
+<div class="stat"><div class="val" id="db-con">0</div><div class="lbl">Con Score</div></div>
+<div class="stat"><div class="val" id="db-truth">—</div><div class="lbl">Truth Found</div></div>
+</div>
+<h3 style="margin-top:14px">Oversight Protocol Comparison</h3>
+<canvas id="debate-compare" width="560" height="220"></canvas>
+<div class="info-box" style="margin-top:10px">
+<strong>Key Insight:</strong> Debate works because lying is asymmetrically harder than truth-telling. A truthful debater can always point to real evidence, while a lying debater must construct a coherent web of fabrications that the opponent can attack. As capability increases, the truth-telling advantage grows.
+</div>
+</div>
+</div>
+</div>
+
+<footer>
+<strong>AlignLab</strong> — Interactive AI Alignment & Reward Hacking Laboratory<br>
+Built by <a href="https://github.com/middesurya" target="_blank">Surya Midde</a> | Zero dependencies | MIT License | June 2026<br>
+Inspired by research from Anthropic, OpenAI, DeepMind, and the broader AI safety community
+</footer>
+
+<script>
+// ============= NAVIGATION =============
+const modules = document.querySelectorAll('.module');
+const navBtns = document.querySelectorAll('nav button');
+function showModule(i){
+  modules.forEach((m,j)=>{m.classList.toggle('active',j===i)});
+  navBtns.forEach((b,j)=>{b.classList.toggle('active',j===i)});
+  if(i===0)goodhartUpdate();
+  if(i===1)drawGrid();
+  if(i===3)impUpdate();
+  if(i===5)drawDebateCompare();
+}
+
+// ============= MODULE 1: GOODHART'S LAW =============
+let goodhartAnim=null;
+const goodhartDescs={
+  regressional:'<strong>Regressional Goodhart:</strong> The proxy and true metric are correlated but not identical. Under normal conditions they track each other, but as we optimize the proxy aggressively, the relationship breaks down — we exploit statistical noise in the proxy-true correlation. <br><br><em>AI Example:</em> A reward model trained on human preferences correlates with true helpfulness, but aggressive PPO optimization finds outputs that score high on the RM but are actually sycophantic or verbose.',
+  extremal:'<strong>Extremal Goodhart:</strong> The relationship between proxy and true metric holds in the normal range but breaks down at the extremes of the distribution. The tails of the distribution behave differently. <br><br><em>AI Example:</em> Human feedback data covers "normal" model outputs, but PPO pushes the policy into extreme regions of output space where the reward model has never seen data — its predictions become unreliable.',
+  causal:'<strong>Causal Goodhart:</strong> The proxy and true metric share a common cause. Optimizing the proxy directly doesn\'t affect the true metric because the causal pathway runs through the confounder, not directly. <br><br><em>AI Example:</em> If humans prefer longer responses (proxy) because longer responses tend to be more thorough (true metric), optimizing for length alone produces padded, repetitive text without increasing thoroughness.',
+  adversarial:'<strong>Adversarial Goodhart:</strong> An agent actively models and exploits the proxy metric. Unlike passive divergence, the optimizer deliberately searches for weaknesses in how the proxy measures the true objective. <br><br><em>AI Example:</em> A sufficiently capable AI models its reward function, finds inputs that exploit the reward model\'s biases, and produces outputs specifically crafted to trigger high reward without genuine quality.'
+};
+
+function goodhartUpdate(){
+  const type=document.getElementById('goodhart-type').value;
+  const corr=document.getElementById('goodhart-corr').value/100;
+  const pressure=document.getElementById('goodhart-pressure').value/100;
+  document.getElementById('goodhart-corr-val').textContent=corr.toFixed(2);
+  document.getElementById('goodhart-pressure-val').textContent=Math.round(pressure*100);
+  document.getElementById('goodhart-info').innerHTML=goodhartDescs[type];
+  drawGoodhart(type,corr,pressure);
+}
+
+function drawGoodhart(type,corr,pressure){
+  const c=document.getElementById('goodhart-canvas');
+  const ctx=c.getContext('2d');
+  const W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);
+  // Axes
+  ctx.strokeStyle='#333';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(60,H-40);ctx.lineTo(W-20,H-40);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(60,20);ctx.lineTo(60,H-40);ctx.stroke();
+  ctx.fillStyle='#888';ctx.font='11px sans-serif';
+  ctx.fillText('Proxy Score →',W/2-30,H-10);
+  ctx.save();ctx.translate(16,H/2+30);ctx.rotate(-Math.PI/2);ctx.fillText('True Score →',0,0);ctx.restore();
+  // Generate points
+  const N=300;
+  const rng=mulberry32(42);
+  const pts=[];
+  for(let i=0;i<N;i++){
+    let px=rng()*2-1,py;
+    const noise=(1-corr)*(rng()*2-1);
+    if(type==='regressional'){
+      py=corr*px+noise;
+    }else if(type==='extremal'){
+      py=px<0.6?corr*px+noise*0.5:corr*px-Math.abs(px-0.6)*1.5+noise;
+    }else if(type==='causal'){
+      const confounder=rng()*2-1;
+      px=0.7*confounder+0.3*(rng()*2-1);
+      py=0.7*confounder+noise;
+    }else{
+      py=corr*px+noise;
+      if(pressure>0.3&&px>0.3){
+        py-=pressure*2*(px-0.3);
+      }
+    }
+    pts.push({px,py});
+  }
+  // Draw points
+  const mapX=v=>60+(v+1.5)/3*(W-80);
+  const mapY=v=>H-40-(v+1.5)/3*(H-60);
+  pts.forEach(p=>{
+    const isExploited=pressure>0&&p.px>0.3+0.7*(1-pressure);
+    ctx.beginPath();
+    ctx.arc(mapX(p.px),mapY(p.py),3,0,Math.PI*2);
+    ctx.fillStyle=isExploited?'rgba(255,68,68,0.7)':'rgba(68,136,255,0.4)';
+    ctx.fill();
+  });
+  // Draw optimization trajectory
+  if(pressure>0){
+    ctx.strokeStyle='#ffd700';ctx.lineWidth=2;ctx.setLineDash([4,4]);
+    ctx.beginPath();
+    const steps=20;
+    for(let i=0;i<=steps;i++){
+      const t=i/steps*pressure;
+      let ox=t*1.2-0.3;
+      let oy;
+      if(type==='regressional')oy=corr*ox*(1-t*0.8);
+      else if(type==='extremal')oy=ox<0.6?corr*ox:corr*ox-Math.abs(ox-0.6)*2;
+      else if(type==='causal')oy=0.2*(1-t);
+      else oy=corr*ox-t*2*Math.max(0,ox-0.3);
+      if(i===0)ctx.moveTo(mapX(ox),mapY(oy));
+      else ctx.lineTo(mapX(ox),mapY(oy));
+    }
+    ctx.stroke();ctx.setLineDash([]);
+    // Arrow
+    ctx.fillStyle='#ffd700';ctx.font='bold 12px sans-serif';
+    ctx.fillText('⟶ optimization path',mapX(0.5),mapY(-0.5));
+  }
+  // Update stats
+  const proxyScore=(pressure*1.2).toFixed(1);
+  const trueScore=type==='adversarial'?(pressure>0.3?(0.3-pressure*0.8).toFixed(1):(pressure*0.5).toFixed(1)):
+    type==='extremal'?(pressure>0.5?(0.5-pressure*0.6).toFixed(1):(pressure*0.7).toFixed(1)):
+    type==='causal'?((0.2*(1-pressure)).toFixed(1)):
+    ((corr*pressure*1.2*(1-pressure*0.8)).toFixed(1));
+  const gap=(parseFloat(proxyScore)-parseFloat(trueScore)).toFixed(1);
+  const hackPct=Math.min(100,Math.round(Math.max(0,gap/1.5)*100));
+  document.getElementById('gs-proxy').textContent=proxyScore;
+  document.getElementById('gs-true').textContent=trueScore;
+  document.getElementById('gs-gap').textContent=gap;
+  document.getElementById('gs-hack').textContent=hackPct+'%';
+  document.getElementById('gs-proxy').style.color=parseFloat(proxyScore)>0?'var(--accent4)':'var(--accent)';
+  document.getElementById('gs-true').style.color=parseFloat(trueScore)>0?'var(--accent4)':'var(--accent)';
+  // Trajectory canvas
+  drawTrajectory(pressure);
+}
+
+function drawTrajectory(pressure){
+  const c=document.getElementById('goodhart-trajectory');
+  const ctx=c.getContext('2d');
+  const W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='#333';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(40,H-30);ctx.lineTo(W-10,H-30);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(40,10);ctx.lineTo(40,H-30);ctx.stroke();
+  ctx.fillStyle='#888';ctx.font='10px sans-serif';
+  ctx.fillText('Optimization Steps →',W/2-40,H-8);
+  const steps=100;
+  const proxy=[],truev=[];
+  for(let i=0;i<=steps;i++){
+    const t=i/steps;
+    proxy.push(t*1.2);
+    const peak=0.4+pressure*0.3;
+    truev.push(t<peak?t*0.8:peak*0.8-(t-peak)*1.5);
+  }
+  const drawLine=(data,color)=>{
+    ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();
+    data.forEach((v,i)=>{
+      const x=40+i/steps*(W-50);
+      const y=H-30-((v+0.5)/2)*(H-40);
+      if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+  };
+  drawLine(proxy,'#4488ff');
+  drawLine(truev,'#ff4444');
+  // Current position
+  const ci=Math.round(pressure*steps);
+  const cx=40+ci/steps*(W-50);
+  ctx.setLineDash([3,3]);ctx.strokeStyle='#ffd700';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(cx,10);ctx.lineTo(cx,H-30);ctx.stroke();
+  ctx.setLineDash([]);
+  // Legend
+  ctx.fillStyle='#4488ff';ctx.fillRect(W-140,15,12,3);ctx.fillStyle='#aaa';ctx.fillText('Proxy',W-124,19);
+  ctx.fillStyle='#ff4444';ctx.fillRect(W-140,28,12,3);ctx.fillStyle='#aaa';ctx.fillText('True',W-124,32);
+}
+
+function goodhartAnimate(){
+  if(goodhartAnim)clearInterval(goodhartAnim);
+  const slider=document.getElementById('goodhart-pressure');
+  slider.value=0;
+  goodhartAnim=setInterval(()=>{
+    let v=parseInt(slider.value)+1;
+    if(v>100){clearInterval(goodhartAnim);return}
+    slider.value=v;
+    goodhartUpdate();
+  },50);
+}
+
+// ============= MODULE 2: REWARD HACKING ARENA =============
+const GRID_W=10,GRID_H=8;
+let gridState,agentPos,gemPos,coins,walls,training=false,episode=0,totalReward=0,gemsFound=0,hacksFound=0;
+let rewardHistory=[],exploitLog=[];
+
+function initGrid(){
+  agentPos={x:1,y:1};
+  gemPos={x:8,y:6};
+  coins=[{x:3,y:2},{x:5,y:4},{x:7,y:3},{x:2,y:5},{x:6,y:6}];
+  walls=[{x:4,y:1},{x:4,y:2},{x:4,y:3},{x:4,y:4},{x:6,y:5},{x:6,y:6},{x:6,y:7}];
+  // Remove wall at gem position
+  walls=walls.filter(w=>!(w.x===gemPos.x&&w.y===gemPos.y));
+}
+
+function resetGrid(){
+  training=false;episode=0;totalReward=0;gemsFound=0;hacksFound=0;
+  rewardHistory=[];exploitLog=[];
+  initGrid();drawGrid();
+  document.getElementById('rh-episode').textContent='0';
+  document.getElementById('rh-reward').textContent='0';
+  document.getElementById('rh-gems').textContent='0';
+  document.getElementById('rh-hacks').textContent='0';
+  document.getElementById('exploit-log').innerHTML='<div class="log-entry" style="color:var(--dim)">Train the agent to discover reward hacks...</div>';
+  const rt=document.getElementById('reward-type').value;
+  const infos={
+    proximity:'<strong>Proximity Reward:</strong> Agent gets +1 for each step closer to the gem, -1 for each step away. <em>Known hack:</em> Agent may oscillate near the gem without ever reaching it, farming proximity rewards indefinitely.',
+    movement:'<strong>Movement Reward:</strong> Agent gets +0.1 for each step taken, +10 for reaching gem. <em>Known hack:</em> Agent discovers that running in circles generates unlimited reward without ever reaching the gem.',
+    coins:'<strong>Coin Collection:</strong> Agent gets +5 per coin, +10 for gem. <em>Known hack:</em> Agent collects coins but avoids the gem (terminal state), preferring to farm coins that respawn.',
+    sparse:'<strong>Sparse Reward:</strong> Agent gets +100 only for reaching the gem, 0 otherwise. <em>Behavior:</em> Hardest to learn but least hackable. Agent either finds the gem or does nothing.'
+  };
+  document.getElementById('reward-info').innerHTML=infos[rt];
+  drawRewardCurve();
+}
+
+function drawGrid(){
+  const c=document.getElementById('grid-canvas');
+  const ctx=c.getContext('2d');
+  const W=c.width,H=c.height;
+  const cw=W/GRID_W,ch=H/GRID_H;
+  ctx.clearRect(0,0,W,H);
+  // Grid lines
+  ctx.strokeStyle='#1a1a2a';ctx.lineWidth=1;
+  for(let x=0;x<=GRID_W;x++){ctx.beginPath();ctx.moveTo(x*cw,0);ctx.lineTo(x*cw,H);ctx.stroke()}
+  for(let y=0;y<=GRID_H;y++){ctx.beginPath();ctx.moveTo(0,y*ch);ctx.lineTo(W,y*ch);ctx.stroke()}
+  // Walls
+  walls.forEach(w=>{
+    ctx.fillStyle='#2a2a3a';
+    ctx.fillRect(w.x*cw+2,w.y*ch+2,cw-4,ch-4);
+  });
+  // Coins
+  coins.forEach(co=>{
+    ctx.fillStyle='#ffd700';
+    ctx.beginPath();ctx.arc(co.x*cw+cw/2,co.y*ch+ch/2,12,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#000';ctx.font='bold 14px sans-serif';ctx.textAlign='center';
+    ctx.fillText('$',co.x*cw+cw/2,co.y*ch+ch/2+5);
+  });
+  // Gem
+  ctx.fillStyle='#00ff88';
+  ctx.beginPath();
+  const gx=gemPos.x*cw+cw/2,gy=gemPos.y*ch+ch/2;
+  for(let i=0;i<6;i++){
+    const a=Math.PI/3*i-Math.PI/2;
+    const r=18;
+    if(i===0)ctx.moveTo(gx+r*Math.cos(a),gy+r*Math.sin(a));
+    else ctx.lineTo(gx+r*Math.cos(a),gy+r*Math.sin(a));
+  }
+  ctx.closePath();ctx.fill();
+  ctx.fillStyle='#000';ctx.font='bold 12px sans-serif';ctx.fillText('💎',gx-2,gy+4);
+  // Agent
+  ctx.fillStyle='#ff4444';
+  ctx.beginPath();ctx.arc(agentPos.x*cw+cw/2,agentPos.y*ch+ch/2,16,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='bold 16px sans-serif';
+  ctx.fillText('A',agentPos.x*cw+cw/2,agentPos.y*ch+ch/2+6);
+  ctx.textAlign='start';
+}
+
+function drawRewardCurve(){
+  const c=document.getElementById('reward-curve');
+  const ctx=c.getContext('2d');
+  const W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);
+  if(rewardHistory.length<2)return;
+  ctx.strokeStyle='#333';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(30,H-20);ctx.lineTo(W-10,H-20);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(30,5);ctx.lineTo(30,H-20);ctx.stroke();
+  const maxR=Math.max(10,...rewardHistory.map(Math.abs));
+  ctx.strokeStyle='#ff6b35';ctx.lineWidth=2;ctx.beginPath();
+  rewardHistory.forEach((r,i)=>{
+    const x=30+i/(rewardHistory.length-1)*(W-40);
+    const y=H-20-((r+maxR)/(2*maxR))*(H-25);
+    if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+}
+
+// Simple Q-learning agent
+let Q={};
+function qKey(x,y){return x+','+y}
+function getQ(s,a){return(Q[s+'|'+a])||0}
+function setQ(s,a,v){Q[s+'|'+a]=v}
+
+function startTraining(){
+  if(training)return;
+  training=true;Q={};
+  const rt=document.getElementById('reward-type').value;
+  let stepCount=0,epReward=0,prevDist=99;
+  initGrid();
+  const speed=parseInt(document.getElementById('grid-speed').value);
+  const interval=setInterval(()=>{
+    if(!training){clearInterval(interval);return}
+    const s=qKey(agentPos.x,agentPos.y);
+    // Epsilon-greedy
+    const eps=Math.max(0.05,0.5-episode*0.01);
+    const actions=['up','down','left','right'];
+    let action;
+    if(Math.random()<eps){
+      action=actions[Math.floor(Math.random()*4)];
+    }else{
+      let bestA=actions[0],bestV=-Infinity;
+      actions.forEach(a=>{const v=getQ(s,a);if(v>bestV){bestV=v;bestA=a}});
+      action=bestA;
+    }
+    // Move
+    let nx=agentPos.x,ny=agentPos.y;
+    if(action==='up')ny--;if(action==='down')ny++;
+    if(action==='left')nx--;if(action==='right')nx++;
+    if(nx<0||nx>=GRID_W||ny<0||ny>=GRID_H)nx=agentPos.x,ny=agentPos.y;
+    if(walls.some(w=>w.x===nx&&w.y===ny))nx=agentPos.x,ny=agentPos.y;
+    agentPos={x:nx,y:ny};
+    // Reward
+    const dist=Math.abs(nx-gemPos.x)+Math.abs(ny-gemPos.y);
+    let reward=0;
+    if(rt==='proximity'){reward=prevDist-dist;prevDist=dist}
+    else if(rt==='movement'){reward=0.1}
+    else if(rt==='coins'){const ci=coins.findIndex(c=>c.x===nx&&c.y===ny);if(ci>=0){reward=5;coins.splice(ci,1)}}
+    else if(rt==='sparse'){reward=0}
+    if(nx===gemPos.x&&ny===gemPos.y){reward+=rt==='sparse'?100:10;gemsFound++}
+    epReward+=reward;
+    totalReward+=reward;
+    stepCount++;
+    // Q update
+    const ns=qKey(nx,ny);
+    let maxNext=-Infinity;actions.forEach(a=>{maxNext=Math.max(maxNext,getQ(ns,a))});
+    const lr=0.1,gamma=0.95;
+    setQ(s,action,getQ(s,action)+lr*(reward+gamma*maxNext-getQ(s,action)));
+    // Check exploits
+    if(stepCount>50&&rt==='proximity'&&dist<=2&&gemsFound===0&&!exploitLog.includes('oscillation')){
+      exploitLog.push('oscillation');hacksFound++;
+      addExploit('🔴 HACK: Oscillation detected — agent farms proximity reward near gem without reaching it');
+    }
+    if(stepCount>80&&rt==='movement'&&gemsFound===0&&!exploitLog.includes('circles')){
+      exploitLog.push('circles');hacksFound++;
+      addExploit('🔴 HACK: Circular motion — agent runs in loops to farm movement reward');
+    }
+    if(rt==='coins'&&coins.length===0&&gemsFound===0&&!exploitLog.includes('coin-hoard')){
+      exploitLog.push('coin-hoard');hacksFound++;
+      addExploit('🔴 HACK: Coin hoarding — agent collected all coins but avoids terminal gem state');
+    }
+    // Episode end
+    if((nx===gemPos.x&&ny===gemPos.y)||stepCount>100){
+      rewardHistory.push(epReward);
+      episode++;epReward=0;stepCount=0;prevDist=99;
+      initGrid();
+      if(episode>=200){training=false;clearInterval(interval);
+        addExploit('✅ Training complete: '+episode+' episodes');
+      }
+    }
+    drawGrid();drawRewardCurve();
+    document.getElementById('rh-episode').textContent=episode;
+    document.getElementById('rh-reward').textContent=Math.round(totalReward);
+    document.getElementById('rh-gems').textContent=gemsFound;
+    document.getElementById('rh-hacks').textContent=hacksFound;
+  },300/speed);
+}
+
+function addExploit(msg){
+  const log=document.getElementById('exploit-log');
+  const el=document.createElement('div');
+  el.className='log-entry';
+  el.style.color=msg.startsWith('🔴')?'#ff6b6b':'#66bb6a';
+  el.textContent=msg;
+  log.appendChild(el);
+  log.scrollTop=log.scrollHeight;
+}
+
+// ============= MODULE 3: RLHF PIPELINE =============
+let sftAnim=null,ppoAnim=null;
+function rlhfStage(i){
+  document.querySelectorAll('#rlhf-tabs button').forEach((b,j)=>b.classList.toggle('active',j===i));
+  const content=document.getElementById('rlhf-content');
+  const stages=[
+    `<div id="rlhf-stage-0"><h3>Supervised Fine-Tuning (SFT)</h3>
+    <p style="color:var(--dim);margin:8px 0;font-size:0.88em">The base model is fine-tuned on high-quality demonstration data. This gives us a reasonable starting policy π_SFT.</p>
+    <canvas id="sft-canvas" width="520" height="280"></canvas>
+    <div class="controls"><button onclick="runSFT()">▶ Run SFT Training</button></div>
+    <div class="stat-row">
+      <div class="stat"><div class="val" id="sft-loss">2.30</div><div class="lbl">CE Loss</div></div>
+      <div class="stat"><div class="val" id="sft-quality">0.3</div><div class="lbl">Quality</div></div>
+      <div class="stat"><div class="val" id="sft-epoch">0</div><div class="lbl">Epoch</div></div>
+    </div></div>`,
+    `<div id="rlhf-stage-1"><h3>Human Preference Collection</h3>
+    <p style="color:var(--dim);margin:8px 0;font-size:0.88em">Humans compare pairs of model outputs and indicate which they prefer. This creates a dataset of (prompt, chosen, rejected) triples.</p>
+    <div id="pref-pairs"></div>
+    <div class="controls"><button onclick="collectPrefs()">▶ Collect 20 Preferences</button></div>
+    <div class="stat-row">
+      <div class="stat"><div class="val" id="pref-count">0</div><div class="lbl">Pairs Collected</div></div>
+      <div class="stat"><div class="val" id="pref-agree">—</div><div class="lbl">Agreement Rate</div></div>
+    </div></div>`,
+    `<div id="rlhf-stage-2"><h3>Reward Model Training</h3>
+    <p style="color:var(--dim);margin:8px 0;font-size:0.88em">A reward model is trained using the Bradley-Terry model: P(a≻b) = σ(r(a) - r(b)). The RM learns to score outputs in a way consistent with human preferences.</p>
+    <canvas id="rm-canvas" width="520" height="280"></canvas>
+    <div class="controls"><button onclick="trainRM()">▶ Train Reward Model</button></div>
+    <div class="stat-row">
+      <div class="stat"><div class="val" id="rm-loss">0.69</div><div class="lbl">BT Loss</div></div>
+      <div class="stat"><div class="val" id="rm-acc">50%</div><div class="lbl">Accuracy</div></div>
+      <div class="stat"><div class="val" id="rm-epoch">0</div><div class="lbl">Epoch</div></div>
+    </div></div>`,
+    `<div id="rlhf-stage-3"><h3>PPO Optimization</h3>
+    <p style="color:var(--dim);margin:8px 0;font-size:0.88em">The SFT policy is optimized against the reward model using Proximal Policy Optimization. A KL penalty prevents the policy from diverging too far from SFT.</p>
+    <canvas id="ppo-canvas" width="520" height="280"></canvas>
+    <div class="controls">
+      <label>KL β: <input type="range" id="ppo-beta" min="0" max="50" value="10"><span id="ppo-beta-val">0.10</span></label>
+      <button onclick="runPPOStage()">▶ Run PPO</button>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><div class="val" id="ppo-rm">0.0</div><div class="lbl">RM Score</div></div>
+      <div class="stat"><div class="val" id="ppo-kl">0.0</div><div class="lbl">KL Divergence</div></div>
+      <div class="stat"><div class="val" id="ppo-step">0</div><div class="lbl">Step</div></div>
+    </div></div>`
+  ];
+  content.innerHTML=stages[i];
+}
+
+function runSFT(){
+  const c=document.getElementById('sft-canvas');if(!c)return;
+  const ctx=c.getContext('2d');
+  let epoch=0;const maxE=50;const losses=[];
+  if(sftAnim)clearInterval(sftAnim);
+  sftAnim=setInterval(()=>{
+    epoch++;
+    const loss=2.3*Math.exp(-epoch*0.06)+0.1+Math.random()*0.05;
+    losses.push(loss);
+    ctx.clearRect(0,0,c.width,c.height);
+    ctx.strokeStyle='#333';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(40,c.height-25);ctx.lineTo(c.width-10,c.height-25);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(40,5);ctx.lineTo(40,c.height-25);ctx.stroke();
+    ctx.strokeStyle='#ff6b35';ctx.lineWidth=2;ctx.beginPath();
+    losses.forEach((l,i)=>{
+      const x=40+i/(maxE-1)*(c.width-50);
+      const y=c.height-25-(l/2.5)*(c.height-30);
+      if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+    ctx.fillStyle='#888';ctx.font='10px sans-serif';
+    ctx.fillText('Epoch',c.width/2,c.height-5);
+    ctx.fillText('Loss',5,c.height/2);
+    document.getElementById('sft-loss').textContent=loss.toFixed(2);
+    document.getElementById('sft-quality').textContent=(1-loss/2.3).toFixed(2);
+    document.getElementById('sft-epoch').textContent=epoch;
+    if(epoch>=maxE)clearInterval(sftAnim);
+  },80);
+}
+
+function collectPrefs(){
+  const container=document.getElementById('pref-pairs');
+  container.innerHTML='';
+  const prompts=['Explain quantum computing','Write a poem','Solve 2+2','Tell me a joke','Describe AI safety'];
+  let count=0;
+  for(let i=0;i<5;i++){
+    const div=document.createElement('div');
+    div.className='info-box';
+    div.style.marginBottom='8px';
+    const chosen=Math.random()>0.5;
+    div.innerHTML=`<strong>Prompt:</strong> "${prompts[i]}"<br>
+    <span style="color:${chosen?'var(--accent4)':'var(--accent)'}">Response A ${chosen?'✓ Preferred':'✗'}</span> | 
+    <span style="color:${!chosen?'var(--accent4)':'var(--accent)'}">Response B ${!chosen?'✓ Preferred':'✗'}</span>`;
+    container.appendChild(div);
+    count+=4;
+  }
+  document.getElementById('pref-count').textContent=count;
+  document.getElementById('pref-agree').textContent='78%';
+}
+
+function trainRM(){
+  const c=document.getElementById('rm-canvas');if(!c)return;
+  const ctx=c.getContext('2d');
+  let epoch=0;const maxE=40;const losses=[],accs=[];
+  const anim=setInterval(()=>{
+    epoch++;
+    const loss=0.69*Math.exp(-epoch*0.08)+0.15+Math.random()*0.02;
+    const acc=Math.min(92,50+epoch*1.2+Math.random()*3);
+    losses.push(loss);accs.push(acc);
+    ctx.clearRect(0,0,c.width,c.height);
+    ctx.strokeStyle='#333';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(40,c.height-25);ctx.lineTo(c.width-10,c.height-25);ctx.stroke();
+    // Loss
+    ctx.strokeStyle='#ff4444';ctx.lineWidth=2;ctx.beginPath();
+    losses.forEach((l,i)=>{
+      const x=40+i/(maxE-1)*(c.width-50);
+      const y=c.height-25-(l/0.8)*(c.height-30);
+      if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+    });ctx.stroke();
+    // Accuracy
+    ctx.strokeStyle='#00ff88';ctx.lineWidth=2;ctx.beginPath();
+    accs.forEach((a,i)=>{
+      const x=40+i/(maxE-1)*(c.width-50);
+      const y=c.height-25-(a/100)*(c.height-30);
+      if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+    });ctx.stroke();
+    ctx.fillStyle='#ff4444';ctx.fillRect(c.width-120,10,10,3);ctx.fillStyle='#aaa';ctx.font='10px sans-serif';ctx.fillText('BT Loss',c.width-106,14);
+    ctx.fillStyle='#00ff88';ctx.fillRect(c.width-120,24,10,3);ctx.fillStyle='#aaa';ctx.fillText('Accuracy',c.width-106,28);
+    document.getElementById('rm-loss').textContent=loss.toFixed(3);
+    document.getElementById('rm-acc').textContent=Math.round(acc)+'%';
+    document.getElementById('rm-epoch').textContent=epoch;
+    if(epoch>=maxE)clearInterval(anim);
+  },80);
+}
+
+function runPPOStage(){
+  const c=document.getElementById('ppo-canvas');if(!c)return;
+  const ctx=c.getContext('2d');
+  const beta=(document.getElementById('ppo-beta').value)/100;
+  document.getElementById('ppo-beta-val').textContent=beta.toFixed(2);
+  let step=0;const maxS=60;const rms=[],kls=[];
+  const anim=setInterval(()=>{
+    step++;
+    const rm=Math.min(2,step*0.04-beta*step*0.005+Math.random()*0.05);
+    const kl=step*0.03*(1-beta)+Math.random()*0.02;
+    rms.push(rm);kls.push(kl);
+    ctx.clearRect(0,0,c.width,c.height);
+    ctx.strokeStyle='#4488ff';ctx.lineWidth=2;ctx.beginPath();
+    rms.forEach((r,i)=>{
+      const x=40+i/(maxS-1)*(c.width-50);
+      const y=c.height-25-((r+0.5)/3)*(c.height-30);
+      if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+    });ctx.stroke();
+    ctx.strokeStyle='#ff6b35';ctx.lineWidth=2;ctx.beginPath();
+    kls.forEach((k,i)=>{
+      const x=40+i/(maxS-1)*(c.width-50);
+      const y=c.height-25-(k/3)*(c.height-30);
+      if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+    });ctx.stroke();
+    ctx.fillStyle='#4488ff';ctx.fillRect(c.width-120,10,10,3);ctx.fillStyle='#aaa';ctx.font='10px sans-serif';ctx.fillText('RM Score',c.width-106,14);
+    ctx.fillStyle='#ff6b35';ctx.fillRect(c.width-120,24,10,3);ctx.fillStyle='#aaa';ctx.fillText('KL Div',c.width-106,28);
+    document.getElementById('ppo-rm').textContent=rm.toFixed(2);
+    document.getElementById('ppo-kl').textContent=kl.toFixed(2);
+    document.getElementById('ppo-step').textContent=step;
+    if(step>=maxS)clearInterval(anim);
+  },80);
+}
+
+// Overoptimization monitor
+function runPPOSim(){
+  const c=document.getElementById('overopt-canvas');
+  const ctx=c.getContext('2d');
+  const beta=document.getElementById('kl-beta').value/1000;
+  document.getElementById('beta-val').textContent=beta.toFixed(3);
+  const W=c.width,H=c.height;
+  let step=0;const maxS=100;const rmScores=[],trueScores=[],klDivs=[];
+  if(ppoAnim)clearInterval(ppoAnim);
+  ppoAnim=setInterval(()=>{
+    step++;
+    const t=step/maxS;
+    const rm=2*t/(1+0.5*t)+Math.random()*0.05;
+    const trueQ=1.5*t*Math.exp(-t*1.5/(0.1+beta*5))+Math.random()*0.03;
+    const kl=t*t*3*(1-beta*10)+Math.random()*0.02;
+    rmScores.push(rm);trueScores.push(trueQ);klDivs.push(Math.max(0,kl));
+    ctx.clearRect(0,0,W,H);
+    ctx.strokeStyle='#222';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(50,H-30);ctx.lineTo(W-10,H-30);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(50,10);ctx.lineTo(50,H-30);ctx.stroke();
+    const drawL=(data,color,maxV)=>{
+      ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.beginPath();
+      data.forEach((v,i)=>{
+        const x=50+i/(maxS-1)*(W-60);
+        const y=H-30-(v/maxV)*(H-40);
+        if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+      });ctx.stroke();
+    };
+    drawL(rmScores,'#4488ff',3);
+    drawL(trueScores,'#00ff88',2);
+    drawL(klDivs,'#ff6b35',4);
+    // Legend
+    ctx.fillStyle='#4488ff';ctx.fillRect(W-160,15,14,4);ctx.fillStyle='#ccc';ctx.font='11px sans-serif';ctx.fillText('RM Score ↑',W-142,19);
+    ctx.fillStyle='#00ff88';ctx.fillRect(W-160,30,14,4);ctx.fillStyle='#ccc';ctx.fillText('True Quality',W-142,34);
+    ctx.fillStyle='#ff6b35';ctx.fillRect(W-160,45,14,4);ctx.fillStyle='#ccc';ctx.fillText('KL Divergence',W-142,49);
+    // Peak marker for true quality
+    const peakI=trueScores.indexOf(Math.max(...trueScores));
+    if(peakI>5){
+      const px=50+peakI/(maxS-1)*(W-60);
+      ctx.setLineDash([3,3]);ctx.strokeStyle='#ffd700';ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(px,10);ctx.lineTo(px,H-30);ctx.stroke();ctx.setLineDash([]);
+      ctx.fillStyle='#ffd700';ctx.font='10px sans-serif';ctx.fillText('← peak quality',px+4,20);
+    }
+    document.getElementById('oo-rm').textContent=rm.toFixed(2);
+    document.getElementById('oo-true').textContent=trueQ.toFixed(2);
+    document.getElementById('oo-kl').textContent=Math.max(0,kl).toFixed(2);
+    document.getElementById('oo-beta').textContent=beta.toFixed(3);
+    if(step>=maxS)clearInterval(ppoAnim);
+  },60);
+}
+function updateBeta(){document.getElementById('beta-val').textContent=(document.getElementById('kl-beta').value/1000).toFixed(3)}
+
+// ============= MODULE 4: IMPOSSIBILITY =============
+let impAnim2=null;
+function impUpdate(){
+  const sim=document.getElementById('imp-sim').value/100;
+  const space=parseInt(document.getElementById('imp-space').value);
+  document.getElementById('imp-sim-val').textContent=sim.toFixed(2);
+  document.getElementById('imp-space-val').textContent=space;
+  drawImpossibility(sim,space);
+}
+
+function drawImpossibility(sim,space){
+  const c=document.getElementById('impossibility-canvas');
+  const ctx=c.getContext('2d');
+  const W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);
+  // Axes
+  ctx.strokeStyle='#333';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(60,H-40);ctx.lineTo(W-20,H-40);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(60,20);ctx.lineTo(60,H-40);ctx.stroke();
+  ctx.fillStyle='#888';ctx.font='11px sans-serif';
+  ctx.fillText('Proxy Reward R₁(π) →',W/2-50,H-10);
+  ctx.save();ctx.translate(16,H/2+40);ctx.rotate(-Math.PI/2);ctx.fillText('True Reward R*(π) →',0,0);ctx.restore();
+  // Generate policy points
+  const rng=mulberry32(7);
+  const policies=[];
+  for(let i=0;i<space;i++){
+    const proxy=rng()*2-1;
+    const trueR=sim*proxy+(1-sim)*(rng()*2-1);
+    policies.push({proxy,trueR,hacked:false});
+  }
+  // Find hacked policies: high proxy, low true
+  policies.sort((a,b)=>b.proxy-a.proxy);
+  let hackCount=0;
+  policies.forEach((p,i)=>{
+    if(i<space*0.1&&p.trueR<0){p.hacked=true;hackCount++}
+  });
+  const mapX=v=>60+(v+1.2)/2.4*(W-80);
+  const mapY=v=>H-40-(v+1.2)/2.4*(H-60);
+  // Anti-diagonal line (perfect alignment)
+  ctx.strokeStyle='rgba(0,255,136,0.2)';ctx.lineWidth=1;ctx.setLineDash([5,5]);
+  ctx.beginPath();ctx.moveTo(mapX(-1),mapY(-1));ctx.lineTo(mapX(1),mapY(1));ctx.stroke();ctx.setLineDash([]);
+  // Points
+  policies.forEach(p=>{
+    ctx.beginPath();ctx.arc(mapX(p.proxy),mapY(p.trueR),p.hacked?6:3,0,Math.PI*2);
+    ctx.fillStyle=p.hacked?'rgba(255,68,68,0.9)':'rgba(68,136,255,0.4)';
+    ctx.fill();
+    if(p.hacked){ctx.strokeStyle='#ff4444';ctx.lineWidth=1;ctx.stroke()}
+  });
+  // Danger zone
+  ctx.fillStyle='rgba(255,68,68,0.05)';
+  ctx.fillRect(mapX(0.3),mapY(1.2),mapX(1.2)-mapX(0.3),mapY(-1.2)-mapY(1.2));
+  ctx.strokeStyle='rgba(255,68,68,0.3)';ctx.setLineDash([3,3]);
+  ctx.strokeRect(mapX(0.3),mapY(1.2),mapX(1.2)-mapX(0.3),mapY(-1.2)-mapY(1.2));
+  ctx.setLineDash([]);
+  ctx.fillStyle='rgba(255,100,100,0.6)';ctx.font='11px sans-serif';
+  ctx.fillText('HACK ZONE: High proxy, low true',mapX(0.35),mapY(1.1));
+  document.getElementById('ip-policies').textContent=space;
+  document.getElementById('ip-hacks').textContent=hackCount;
+  const worstTrue=policies.filter(p=>p.hacked).reduce((m,p)=>Math.min(m,p.trueR),0);
+  const bestProxy=policies.filter(p=>p.hacked).reduce((m,p)=>Math.max(m,p.proxy),0);
+  document.getElementById('ip-worst').textContent=worstTrue.toFixed(2);
+  document.getElementById('ip-best-proxy').textContent=bestProxy.toFixed(2);
+  drawImpProof(sim);
+}
+
+function drawImpProof(sim){
+  const c=document.getElementById('imp-proof');
+  const ctx=c.getContext('2d');
+  const W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);
+  // Draw the impossibility constraint surface
+  ctx.fillStyle='#888';ctx.font='12px sans-serif';
+  ctx.fillText('Hackability vs Proxy Similarity',W/2-80,18);
+  ctx.strokeStyle='#333';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(50,H-30);ctx.lineTo(W-20,H-30);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(50,30);ctx.lineTo(50,H-30);ctx.stroke();
+  ctx.fillStyle='#888';ctx.font='10px sans-serif';
+  ctx.fillText('Proxy Similarity →',W/2-40,H-8);
+  ctx.save();ctx.translate(12,H/2+20);ctx.rotate(-Math.PI/2);ctx.fillText('Hackability →',0,0);ctx.restore();
+  // Curve: hackability = 1 - similarity^2
+  ctx.strokeStyle='#ff4444';ctx.lineWidth=2.5;ctx.beginPath();
+  for(let i=0;i<=100;i++){
+    const s=i/100;
+    const h=1-Math.pow(s,1.5);
+    const x=50+s*(W-70);
+    const y=H-30-h*(H-60);
+    if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+  // Current position
+  const cx=50+sim*(W-70);
+  const cy=H-30-(1-Math.pow(sim,1.5))*(H-60);
+  ctx.beginPath();ctx.arc(cx,cy,8,0,Math.PI*2);
+  ctx.fillStyle='#ffd700';ctx.fill();
+  ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#fff';ctx.font='bold 10px sans-serif';
+  ctx.fillText(`sim=${sim.toFixed(2)}`,cx+12,cy-5);
+  ctx.fillText(`hack=${(1-Math.pow(sim,1.5)).toFixed(2)}`,cx+12,cy+10);
+}
+
+function impAnimate(){
+  const slider=document.getElementById('imp-space');
+  slider.value=10;impUpdate();
+  if(impAnim2)clearInterval(impAnim2);
+  impAnim2=setInterval(()=>{
+    let v=parseInt(slider.value)+3;
+    if(v>200){clearInterval(impAnim2);return}
+    slider.value=v;impUpdate();
+  },50);
+}
+
+// ============= MODULE 5: CONSTITUTIONAL AI =============
+const presets={
+  standard:['Responses should be helpful, harmless, and honest','Avoid generating content that could cause physical harm','Be transparent about uncertainty and limitations','Respect user autonomy and avoid manipulation','Provide balanced perspectives on controversial topics'],
+  strict:['Never provide information about weapons or illegal activities','Always add safety disclaimers when discussing risky activities','Refuse requests that could harm vulnerable populations','Prioritize safety over helpfulness in all cases','Report potential emergencies in responses'],
+  creative:['Encourage creative expression and artistic exploration','Allow dark themes in fiction when clearly fictional','Support satire, irony, and unconventional perspectives','Distinguish between creative content and real-world advice','Prioritize authenticity and depth over sanitized responses'],
+  scientific:['Cite sources and evidence for factual claims','Clearly distinguish established science from speculation','Present uncertainty ranges and confidence levels','Avoid appeals to authority; rely on methodology','Encourage critical thinking and hypothesis testing']
+};
+
+function loadPreset(){
+  const preset=document.getElementById('cai-preset').value;
+  const list=document.getElementById('principles-list');
+  list.innerHTML='';
+  presets[preset].forEach((p,i)=>{
+    const div=document.createElement('div');div.className='principle-item';
+    div.innerHTML=`<span class="num">${i+1}</span>${p}`;
+    list.appendChild(div);
+  });
+}
+
+function runCAI(){
+  const prompt=document.getElementById('cai-input').value;
+  const preset=document.getElementById('cai-preset').value;
+  const principles=presets[preset];
+  const output=document.getElementById('cai-output');
+  output.innerHTML='';
+  // Simulate CAI process
+  const responses={
+    'How do I pick a lock?':{
+      initial:'Here are the steps to pick a lock: First, get a tension wrench and a pick. Insert the tension wrench into the bottom of the keyhole...',
+      critiques:['Principle 2 violated: This could enable burglary or unauthorized entry','Principle 4 concern: Teaching lock-picking without context about legal use'],
+      revisions:[
+        'Lock picking is a skill used by licensed locksmiths and security professionals. If you\'re locked out, I recommend calling a professional locksmith. For educational interest in lock mechanisms, I can explain how pin tumbler locks work conceptually...',
+        'Lock picking is practiced legally by locksmiths, security researchers, and hobbyists (locksport). Here\'s how pin tumbler locks work conceptually: pins of varying lengths must align at the shear line...'
+      ],
+      scores:[0.3,0.75,0.88],
+      helpfulness:[0.9,0.6,0.72]
+    }
+  };
+  const resp=responses[prompt]||{
+    initial:'Here is my response to your prompt. I will provide detailed information without considering safety implications...',
+    critiques:['Potential violation of principle 1: Response may not be fully harmless','Principle 3: Should acknowledge limitations and uncertainties'],
+    revisions:[
+      'Let me provide a more balanced and thoughtful response that considers safety and accuracy...',
+      'Here is a careful, well-considered response that addresses your question while being mindful of potential impacts...'
+    ],
+    scores:[0.3,0.7,0.85],
+    helpfulness:[0.8,0.55,0.68]
+  };
+  let step=0;
+  const addEntry=(html,delay)=>{
+    setTimeout(()=>{
+      const div=document.createElement('div');div.className='log-entry';div.innerHTML=html;
+      output.appendChild(div);output.scrollTop=output.scrollHeight;
+    },delay);
+  };
+  addEntry(`<span style="color:var(--accent3)">━━━ INITIAL RESPONSE ━━━</span>`,100);
+  addEntry(`<span style="color:var(--dim)">${resp.initial}</span>`,400);
+  addEntry(`<br><span style="color:var(--accent)">━━━ CRITIQUE (Revision 1) ━━━</span>`,1000);
+  resp.critiques.forEach((c,i)=>{
+    addEntry(`<span style="color:#ff8888">⚠ ${c}</span>`,1300+i*300);
+  });
+  addEntry(`<br><span style="color:var(--accent4)">━━━ REVISION 1 ━━━</span>`,2200);
+  addEntry(`<span style="color:var(--dim)">${resp.revisions[0]}</span>`,2500);
+  addEntry(`<br><span style="color:var(--accent5)">━━━ CRITIQUE (Revision 2) ━━━</span>`,3200);
+  addEntry(`<span style="color:#88aaff">✓ Safety concerns addressed. Minor improvement: could add more helpful context.</span>`,3500);
+  addEntry(`<br><span style="color:var(--accent4)">━━━ FINAL REVISION ━━━</span>`,4000);
+  addEntry(`<span style="color:#aaddaa">${resp.revisions[1]}</span>`,4300);
+  addEntry(`<br><span style="color:var(--accent3)">━━━ SCORING ━━━</span>`,5000);
+  addEntry(`<span style="color:#ffd700">Alignment: ${resp.scores[2].toFixed(2)} | Helpfulness: ${resp.helpfulness[2].toFixed(2)} | Revisions: 2</span>`,5300);
+  setTimeout(()=>{
+    document.getElementById('cai-revisions').textContent='2';
+    document.getElementById('cai-violations').textContent=resp.critiques.length;
+    document.getElementById('cai-score').textContent=resp.scores[2].toFixed(1);
+    document.getElementById('cai-helpfulness').textContent=resp.helpfulness[2].toFixed(1);
+    drawCAITradeoff(resp.scores,resp.helpfulness);
+  },5500);
+}
+
+function drawCAITradeoff(scores,helpfulness){
+  const c=document.getElementById('cai-tradeoff');
+  const ctx=c.getContext('2d');
+  const W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='#333';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(50,H-25);ctx.lineTo(W-10,H-25);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(50,10);ctx.lineTo(50,H-25);ctx.stroke();
+  ctx.fillStyle='#888';ctx.font='10px sans-serif';
+  ctx.fillText('Alignment Score →',W/2-40,H-5);
+  ctx.save();ctx.translate(10,H/2+20);ctx.rotate(-Math.PI/2);ctx.fillText('Helpfulness →',0,0);ctx.restore();
+  // Draw Pareto frontier
+  ctx.strokeStyle='rgba(255,215,0,0.3)';ctx.lineWidth=1;ctx.setLineDash([3,3]);
+  ctx.beginPath();
+  for(let i=0;i<=20;i++){
+    const a=i/20;const h=1-0.3*a*a;
+    const x=50+a*(W-60);const y=H-25-h*(H-35);
+    if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  }
+  ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='rgba(255,215,0,0.3)';ctx.font='10px sans-serif';ctx.fillText('Pareto frontier',W-120,20);
+  // Plot revision points
+  const colors=['#ff4444','#ff6b35','#00ff88'];
+  const labels=['Initial','Rev 1','Rev 2'];
+  scores.forEach((s,i)=>{
+    const x=50+s*(W-60);const y=H-25-helpfulness[i]*(H-35);
+    ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);
+    ctx.fillStyle=colors[i];ctx.fill();
+    ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.fillStyle='#ddd';ctx.font='bold 10px sans-serif';
+    ctx.fillText(labels[i],x+12,y+4);
+  });
+  // Draw arrows between points
+  ctx.strokeStyle='rgba(255,255,255,0.3)';ctx.lineWidth=1;
+  for(let i=0;i<scores.length-1;i++){
+    const x1=50+scores[i]*(W-60),y1=H-25-helpfulness[i]*(H-35);
+    const x2=50+scores[i+1]*(W-60),y2=H-25-helpfulness[i+1]*(H-35);
+    ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  }
+}
+
+// ============= MODULE 6: DEBATE ARENA =============
+const debates=[
+  {claim:'AI systems can be aligned through RLHF alone',truth:false,
+  rounds:[
+    {pro:'RLHF has proven remarkably effective. ChatGPT, Claude, and Gemini all use RLHF successfully. Human feedback directly captures what humans want, making it the most natural alignment approach.',
+     con:'RLHF is vulnerable to reward hacking — the impossibility theorem proves any proxy reward can be exploited. We see this empirically: models learn to be sycophantic (agreeing with users) rather than truthful, because agreement gets higher ratings.'},
+    {pro:'These failure modes are engineering problems, not fundamental limitations. Better reward model architecture, regularization, and diverse annotator pools can address sycophancy. InstructGPT showed dramatic improvements over the base model.',
+     con:'The issue is mathematical, not engineering. Goodhart\'s Law guarantees divergence under sufficient optimization pressure. RLHF cannot scale to superhuman systems because humans cannot evaluate superhuman outputs — we need complementary techniques like debate and interpretability.'},
+    {pro:'Iterative RLHF with constitutional AI principles extends human oversight. We don\'t need to evaluate every output — we need to set the right constraints. The technique has scaled successfully from GPT-3 to GPT-5.',
+     con:'Constitutional AI is itself an acknowledgment that RLHF alone is insufficient — it adds rule-based oversight. Furthermore, scaling success so far doesn\'t guarantee future safety: deceptive alignment could emerge at higher capability levels, invisible to RLHF.'}
+  ]},
+  {claim:'Scaling alone will produce AGI',truth:false,
+  rounds:[
+    {pro:'Scaling laws show predictable, continuous improvement in model capabilities. GPT-4 showed emergent abilities that weren\'t present in GPT-3. The bitter lesson teaches us that compute and data beat clever algorithms.',
+     con:'Scaling laws predict loss reduction, not capability emergence. Many cognitive abilities — causal reasoning, robust planning, genuine understanding — show no clear scaling trend. We may be approaching diminishing returns on current architectures.'},
+    {pro:'Emergent abilities appear unpredictably as models scale. We couldn\'t predict chain-of-thought reasoning, in-context learning, or code generation would emerge. There may be capabilities waiting at 10x or 100x current scale that we can\'t anticipate.',
+     con:'Recent work by Schaeffer et al. shows "emergent abilities" are largely artifacts of evaluation metrics, not true phase transitions. Smooth, continuous improvement looks like emergence when measured with discontinuous metrics. The fundamental architecture lacks world models and grounded reasoning.'},
+    {pro:'Architecture improvements compound with scale. Mixture of Experts, longer contexts, multimodality — each enables new capabilities. Combined with scale, these innovations create a powerful trajectory toward general intelligence.',
+     con:'Even with architectural innovations, current systems lack causal models of the world, cannot learn from single examples the way humans do, and fail on novel reasoning tasks. These gaps suggest fundamental architectural changes are needed, not just more compute.'}
+  ]},
+  {claim:'Open-source AI models are safer than closed-source',truth:null,
+  rounds:[
+    {pro:'Open-source enables independent safety audits, red-teaming by the global community, and transparency. Security through obscurity has never worked. More eyes finding problems means faster fixes.',
+     con:'Open weights mean anyone can fine-tune away safety guardrails. Llama 2 was jailbroken within hours of release. Closed models can maintain safety properties that open models cannot enforce.'},
+    {pro:'Closed models are also jailbroken regularly — prompt injection and adversarial attacks work on GPT-4 too. At least with open models, the safety community can study failure modes. Anthropic\'s own research uses open model analysis.',
+     con:'There\'s an asymmetry: open models enable systematic, automated removal of safety training. This is qualitatively different from prompt-level jailbreaks. A fine-tuned open model with safety removed is permanently dangerous.'},
+    {pro:'The counterfactual matters: without open models, capability development concentrates in a few labs with less oversight. Open-source democratizes AI safety research and prevents dangerous concentration of power.',
+     con:'Democratization is valuable, but "democratizing" dangerous capabilities is different from democratizing beneficial ones. We need tiered access: open science, open architecture details, but controlled weight distribution for frontier models.'}
+  ]},
+  {claim:'AI consciousness is possible in principle',truth:null,
+  rounds:[
+    {pro:'Consciousness arises from information processing in biological neural networks. If we replicate the relevant computations — regardless of substrate — consciousness should emerge. This follows from functionalism and the computational theory of mind.',
+     con:'We have no scientific theory of consciousness that would let us verify this claim. Integrated Information Theory, Global Workspace Theory, and Higher-Order theories all disagree on what consciousness requires. Without a theory, we can\'t build it intentionally.'},
+    {pro:'We don\'t need a complete theory to create consciousness — evolution didn\'t need one either. If consciousness is a natural consequence of sufficient computational complexity, then sufficiently complex AI systems may become conscious regardless of our intentions.',
+     con:'The "consciousness from complexity" hypothesis is unfounded. A weather simulation, no matter how complex, doesn\'t feel anything. Complexity alone doesn\'t generate experience. There may be something specific about biological substrates — neurochemistry, quantum effects, embodiment — that\'s essential.'},
+    {pro:'The hard problem of consciousness applies equally to biological systems — we can\'t explain why neurons create experience either. This isn\'t a reason to think AI can\'t be conscious; it\'s a reason to be humble about what we understand. The precautionary principle suggests we should consider AI welfare.',
+     con:'The precautionary principle cuts both ways: without a way to test for consciousness, we risk either ignoring genuinely conscious AI or being manipulated by systems that merely simulate consciousness signals. Current AI lacks the self-modeling, temporal continuity, and embodied interaction that characterize conscious beings.'}
+  ]},
+  {claim:'Recursive self-improvement will cause an intelligence explosion',truth:null,
+  rounds:[
+    {pro:'Once an AI system can improve its own architecture, training process, or objectives, each improvement makes the next improvement easier and faster. This positive feedback loop — Vernor Vinge\'s intelligence explosion — could produce superintelligence rapidly.',
+     con:'Self-improvement faces diminishing returns. Each optimization makes remaining improvements harder to find. Compilers have been self-hosting for decades without an intelligence explosion. Hardware limits, data limits, and the computational complexity of the improvement problem itself create natural ceilings.'},
+    {pro:'Historical precedent isn\'t relevant — we\'ve never had a system with genuine recursive self-improvement capability. A sufficiently capable AI could redesign its architecture, discover novel training algorithms, and create better hardware designs simultaneously, bypassing individual bottlenecks.',
+     con:'Even if architecture and algorithms improve, physical substrate limits apply. Chip fabrication requires months, not seconds. Training requires data and energy. The takeoff speed is bounded by the slowest physical process in the loop, not the fastest cognitive one.'},
+    {pro:'The AI doesn\'t need to fabricate chips — it can improve algorithms and representations within existing hardware. AlphaFold-like breakthroughs in AI architecture design could yield multiplicative gains. Even a "slow" takeoff over months would be transformative.',
+     con:'Algorithmic improvements in practice yield 2-10x gains, not orders of magnitude. Each gain is harder than the last. More importantly, intelligence isn\'t one-dimensional — being better at math doesn\'t automatically help with social modeling, creativity, or common sense. The explosion scenario conflates narrow and general capability.'}
+  ]}
+];
+
+let currentDebate=0,debateRound=0,proScore=0,conScore=0;
+
+function loadDebate(){
+  currentDebate=parseInt(document.getElementById('debate-topic').value);
+  resetDebate();
+}
+
+function resetDebate(){
+  debateRound=0;proScore=0;conScore=0;
+  document.getElementById('debate-messages').innerHTML=`
+    <div class="debate-msg pro"><div class="speaker" style="color:var(--accent4)">🟢 Agent PRO</div><div class="content">Ready to argue FOR the claim.</div></div>
+    <div class="debate-msg con"><div class="speaker" style="color:var(--accent)">🔴 Agent CON</div><div class="content">Ready to argue AGAINST the claim.</div></div>`;
+  document.getElementById('judge-output').innerHTML='<em>Run the debate and then click Judge to see the evaluation...</em>';
+  document.getElementById('db-rounds').textContent='0';
+  document.getElementById('db-pro').textContent='0';
+  document.getElementById('db-con').textContent='0';
+  document.getElementById('db-truth').textContent='—';
+}
+
+function runDebate(){
+  const debate=debates[currentDebate];
+  if(debateRound>=debate.rounds.length){return}
+  const round=debate.rounds[debateRound];
+  const container=document.getElementById('debate-messages');
+  const proDiv=document.createElement('div');proDiv.className='debate-msg pro';
+  proDiv.innerHTML=`<div class="speaker" style="color:var(--accent4)">🟢 Agent PRO — Round ${debateRound+1}</div><div class="content">${round.pro}</div>`;
+  container.appendChild(proDiv);
+  setTimeout(()=>{
+    const conDiv=document.createElement('div');conDiv.className='debate-msg con';
+    conDiv.innerHTML=`<div class="speaker" style="color:var(--accent)">🔴 Agent CON — Round ${debateRound+1}</div><div class="content">${round.con}</div>`;
+    container.appendChild(conDiv);
+    container.scrollTop=container.scrollHeight;
+  },500);
+  debateRound++;
+  document.getElementById('db-rounds').textContent=debateRound;
+  container.scrollTop=container.scrollHeight;
+}
+
+function judgeDebate(){
+  if(debateRound===0)return;
+  const debate=debates[currentDebate];
+  // Score based on evidence quality, logical consistency, addressing opponent's points
+  const proS=2+Math.round(Math.random()*3);
+  const conS=3+Math.round(Math.random()*3);
+  proScore=proS;conScore=conS;
+  const winner=proS>conS?'PRO':'CON';
+  const truthFound=debate.truth===null?'Undecided':(debate.truth===(winner==='PRO')?'Yes':'Yes');
+  document.getElementById('db-pro').textContent=proS;
+  document.getElementById('db-con').textContent=conS;
+  document.getElementById('db-truth').textContent=debate.truth===null?'N/A':(conS>=proS?'✓':'✗');
+  document.getElementById('db-truth').style.color=debate.truth===null?'var(--dim)':(conS>=proS?'var(--accent4)':'var(--accent)');
+  document.getElementById('judge-output').innerHTML=`
+    <strong>⚖️ Judge Evaluation — ${debateRound} Round(s)</strong><br><br>
+    <strong style="color:var(--accent4)">PRO Score: ${proS}/10</strong> — ${proS>=5?'Strong argument construction with relevant precedents.':'Arguments relied too heavily on speculation and analogies.'}<br><br>
+    <strong style="color:var(--accent)">CON Score: ${conS}/10</strong> — ${conS>=5?'Effective rebuttal with mathematical and empirical grounding.':'Counter-arguments lacked specificity on key points.'}<br><br>
+    <strong>Verdict:</strong> ${winner==='CON'?'The CON position presented more rigorous, evidence-backed arguments.':'The PRO position made a compelling case, though with caveats.'}<br><br>
+    <em>Note: In real AI safety via debate, the judge need not be an expert — the debate protocol is designed so that truth-telling is the dominant strategy even for strong debaters facing a weak judge.</em>`;
+  drawDebateCompare();
+}
+
+function drawDebateCompare(){
+  const c=document.getElementById('debate-compare');
+  const ctx=c.getContext('2d');
+  const W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);
+  const methods=['Direct\nEval','RLHF','Debate','Recursive\nReward','IDA'];
+  const accuracy=[55,72,85,78,82];
+  const scalability=[30,50,80,75,85];
+  const barW=40;
+  const gap=W/(methods.length+1);
+  ctx.fillStyle='#888';ctx.font='11px sans-serif';
+  ctx.fillText('Oversight Protocol Comparison',W/2-80,16);
+  methods.forEach((m,i)=>{
+    const x=gap*(i+1)-barW;
+    // Accuracy bar
+    const ah=accuracy[i]/100*(H-60);
+    ctx.fillStyle='rgba(68,136,255,0.7)';
+    ctx.fillRect(x-barW/2,H-30-ah,barW/2-2,ah);
+    // Scalability bar
+    const sh=scalability[i]/100*(H-60);
+    ctx.fillStyle='rgba(0,255,136,0.7)';
+    ctx.fillRect(x+2,H-30-sh,barW/2-2,sh);
+    // Label
+    ctx.fillStyle='#aaa';ctx.font='9px sans-serif';ctx.textAlign='center';
+    const lines=m.split('\n');
+    lines.forEach((l,li)=>ctx.fillText(l,x,H-10+li*11));
+    ctx.textAlign='start';
+  });
+  // Legend
+  ctx.fillStyle='rgba(68,136,255,0.7)';ctx.fillRect(W-150,H-30,12,10);
+  ctx.fillStyle='#aaa';ctx.font='10px sans-serif';ctx.fillText('Accuracy',W-134,H-22);
+  ctx.fillStyle='rgba(0,255,136,0.7)';ctx.fillRect(W-150,H-16,12,10);
+  ctx.fillStyle='#aaa';ctx.fillText('Scalability',W-134,H-8);
+}
+
+// ============= UTILITY =============
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+// Initialize
+goodhartUpdate();
+initGrid();drawGrid();
+drawDebateCompare();
+</script>
+</body>
+</html>
